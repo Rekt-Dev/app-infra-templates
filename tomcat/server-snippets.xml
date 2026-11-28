@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Excerpt of conf/server.xml: merge the needed elements into the existing file. -->
+<Server port="-1">
+  <Service name="Catalina">
+
+    <!-- HTTP port, thread limit, connection timeout in milliseconds -->
+    <Connector port="8080" protocol="HTTP/1.1" maxThreads="200" connectionTimeout="20000" />
+
+    <!-- jvmRoute names this node for sticky sessions behind a balancer -->
+    <Engine name="Catalina" defaultHost="localhost" jvmRoute="srv01">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false">
+        <!-- Access log: caller, time, request, status, bytes, duration -->
+        <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
+               prefix="access" suffix=".log" pattern="%h %t &quot;%r&quot; %s %b %D" />
+      </Host>
+    </Engine>
+  </Service>
+</Server>

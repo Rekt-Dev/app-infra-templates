@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- META-INF/context.xml or conf/Catalina/localhost/APPNAME.xml
+     The JDBC driver jar goes in /opt/tomcat10/lib. Keep the real password outside the repository. -->
+<Context>
+  <!-- Connection pool: maximum open, kept idle, wait in ms, test before use -->
+  <Resource name="jdbc/appdb" auth="Container" type="javax.sql.DataSource"
+            driverClassName="org.postgresql.Driver"
+            url="jdbc:postgresql://db.example.com:5432/appdb"
+            username="APP_USER" password="CHANGE_ME"
+            maxTotal="20" maxIdle="5" maxWaitMillis="10000"
+            validationQuery="SELECT 1" testOnBorrow="true" />
+</Context>

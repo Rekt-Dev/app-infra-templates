@@ -1,0 +1,23 @@
+# /etc/systemd/system/tomcat10.service
+[Unit]
+Description=Apache Tomcat 10
+After=network.target
+
+[Service]
+Type=forking
+# Run as the service account
+User=tc10
+Group=tc10
+# Java and Tomcat locations
+Environment=JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+Environment=CATALINA_HOME=/opt/tomcat10
+Environment=CATALINA_PID=/opt/tomcat10/temp/tomcat.pid
+# Memory: start and maximum heap
+Environment="CATALINA_OPTS=-Xms256m -Xmx512m"
+ExecStart=/opt/tomcat10/bin/startup.sh
+ExecStop=/opt/tomcat10/bin/shutdown.sh
+# Start again after a crash
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

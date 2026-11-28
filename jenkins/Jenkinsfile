@@ -1,0 +1,27 @@
+// Rolling WAR deployment, one node at a time. Requires an SSH key on the agent.
+pipeline {
+    agent any
+    environment {
+        NODES = 'app1 app2'
+        APP   = 'bank'
+    }
+    stages {
+        // Compile and package
+        stage('Build') {
+            steps { sh 'mvn -B clean package' }
+        }
+        // Copy, swap, wait for health; stop at the first failure
+        stage('Deploy') {
+            steps {
+                sh '''
+                    set -e
+                    for node in $NODES; do
+                        scp target/$APP.war deploy@$node:/tmp/$APP.war
+                        ssh deploy@$node "sudo install -o tc10 -g tc10 -m 640 /tmp/$APP.war /opt/tomcat10/webapps/$APP.war && sudo systemctl restart tomcat10"
+                        curl -fsS --retry 12 --retry-delay 5 --retry-all-errors http://$node:8080/$APP/health
+                    done
+                '''
+            }
+        }
+    }
+}
